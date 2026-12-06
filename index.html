@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F5257">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Personal Finances">
+  <title>Personal Finances</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F5257'/%3E%3Cpath d='M18 17h20c4.4 0 8 3.6 8 8v22H26c-4.4 0-8-3.6-8-8V17z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M26 26h12M26 34h12' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #F4F6F5;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0F5F5;
+      --surface-hover: #E7F0F0;
+      --border: #D2DCDB;
+      --border-strong: #0F5257;
+
+      --text-primary: #101A1C;
+      --text-secondary: #3E4F52;
+      --text-muted: #536569;
+
+      --accent: #0F5257;
+      --accent-hover: #0A3E42;
+      --accent-active: #072F32;
+      --accent-text: #FFFFFF;
+
+      --spanish-bg: #FFFFFF;
+      --spanish-bg-hover: #EBF4F4;
+      --spanish-border: #0F5257;
+      --spanish-text: #0B4145;
+
+      --done-bg: #E6F4EC;
+      --done-text: #145A32;
+      --done-border: #B7DEC6;
+
+      --upcoming-bg: #FEF4DF;
+      --upcoming-text: #7A4400;
+      --upcoming-border: #E5BA6A;
+
+      --this-week-bg: #E6F2F3;
+      --this-week-text: #0B4145;
+      --this-week-border: #0F5257;
+
+      --shadow-sm: 0 1px 3px rgba(16, 26, 28, 0.06);
+      --shadow-md: 0 4px 16px rgba(16, 26, 28, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E1517;
+        --surface: #162124;
+        --surface-subtle: #1D2D31;
+        --surface-hover: #24373C;
+        --border: #2C3F44;
+        --border-strong: #53B6BD;
+
+        --text-primary: #F2F7F7;
+        --text-secondary: #C1D1D4;
+        --text-muted: #9CB2B6;
+
+        --accent: #2D8E96;
+        --accent-hover: #38A3AC;
+        --accent-active: #247880;
+        --accent-text: #081214;
+
+        --spanish-bg: #162124;
+        --spanish-bg-hover: #1F3236;
+        --spanish-border: #53B6BD;
+        --spanish-text: #8BE0E6;
+
+        --done-bg: #163324;
+        --done-text: #7EE0A6;
+        --done-border: #265C3E;
+
+        --upcoming-bg: #362811;
+        --upcoming-text: #FAD07A;
+        --upcoming-border: #78571D;
+
+        --this-week-bg: #183136;
+        --this-week-text: #8BE0E6;
+        --this-week-border: #53B6BD;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      padding: 0 20px 14px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 12px 10px;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover:not([aria-selected="true"]) {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Focus visibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--border-strong);
+      outline-offset: 2px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 4px 20px 20px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Setup Hint Banner (only shown before first save) */
+    .setup-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .setup-hint-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--spanish-text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .setup-hint-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    /* Home Hero Card */
+    .lesson-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      border: 1.5px solid transparent;
+    }
+
+    .status-pill.active {
+      background: var(--this-week-bg);
+      color: var(--this-week-text);
+      border-color: var(--this-week-border);
+    }
+
+    .status-pill.upcoming {
+      background: var(--upcoming-bg);
+      color: var(--upcoming-text);
+      border-color: var(--upcoming-border);
+    }
+
+    .status-pill.complete {
+      background: var(--done-bg);
+      color: var(--done-text);
+      border-color: var(--done-border);
+    }
+
+    .week-chapter-label {
+      margin: 0 0 10px;
+      font-size: clamp(1.2rem, 4.5vw, 1.4rem);
+      font-weight: 800;
+      color: var(--spanish-text);
+      letter-spacing: -0.01em;
+    }
+
+    .lesson-title {
+      margin: 0 0 16px;
+      font-size: clamp(1.85rem, 6.8vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .meeting-date {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 26px;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .meeting-date svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: var(--spanish-text);
+    }
+
+    .lesson-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      min-height: 66px;
+      padding: 16px 20px;
+      font-size: 1.25rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      background: var(--accent-active);
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      min-height: 58px;
+      padding: 14px 20px;
+      font-size: 1.15rem;
+      background: var(--spanish-bg);
+      color: var(--spanish-text);
+      border: 2.5px solid var(--spanish-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--spanish-bg-hover);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Next Week Footer Line */
+    .next-week-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .next-week-label {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Course Complete Header */
+    .complete-card {
+      background: var(--surface);
+      border: 2px solid var(--done-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .complete-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 6.2vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .complete-desc {
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-compact {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2px solid var(--accent);
+    }
+
+    .btn-compact:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Chapters List */
+    .chapters-header {
+      margin-bottom: 14px;
+    }
+
+    .chapters-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chapters-heading {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .chapters-progress-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .chapter-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .chapter-item.is-current {
+      border: 2.5px solid var(--this-week-border);
+      background: var(--this-week-bg);
+    }
+
+    .chapter-toggle {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .chapter-toggle:hover {
+      background: rgba(15, 82, 87, 0.04);
+    }
+
+    .chapter-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+    }
+
+    .chapter-item.is-done .chapter-badge {
+      background: var(--done-bg);
+      color: var(--done-text);
+      border-color: var(--done-border);
+    }
+
+    .chapter-item.is-current .chapter-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .chapter-badge svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .chapter-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chapter-top-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .chapter-num-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .chapter-item.is-current .chapter-num-label {
+      color: var(--this-week-text);
+    }
+
+    .chapter-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .chapter-tag.upcoming {
+      background: var(--upcoming-bg);
+      color: var(--upcoming-text);
+      border: 1px solid var(--upcoming-border);
+    }
+
+    .chapter-en {
+      font-size: 1.14rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .chapter-es {
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--text-secondary);
+    }
+
+    .chapter-chevron {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      margin-top: 8px;
+      transition: transform 0.18s ease;
+    }
+
+    .chapter-item.is-open .chapter-chevron {
+      transform: rotate(180deg);
+    }
+
+    .chapter-drawer {
+      display: none;
+      padding: 0 16px 16px;
+    }
+
+    .chapter-item.is-open .chapter-drawer {
+      display: block;
+    }
+
+    .chapter-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 390px) {
+      .chapter-drawer-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chapter-link-en,
+    .chapter-link-es {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 50px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .chapter-link-en {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2px solid var(--accent);
+    }
+
+    .chapter-link-en:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .chapter-link-es {
+      background: var(--spanish-bg);
+      color: var(--spanish-text);
+      border: 2px solid var(--spanish-border);
+    }
+
+    .chapter-link-es:hover {
+      background: var(--spanish-bg-hover);
+    }
+
+    .chapter-link-en:active,
+    .chapter-link-es:active {
+      transform: scale(0.98);
+    }
+
+    /* Settings Screen */
+    .settings-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .settings-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .settings-intro {
+      margin: 0 0 22px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      appearance: auto;
+    }
+
+    .form-control:focus {
+      border-color: var(--border-strong);
+    }
+
+    .preview-box {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+
+    .preview-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .preview-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.38;
+    }
+
+    .preview-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .form-error {
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #FDECEC;
+      color: #8A1C1C;
+      border: 1.5px solid #F3B7B7;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 20px);
+      background: var(--text-primary);
+      color: var(--surface);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <h1 class="brand-title">Personal Finances</h1>
+        <p class="brand-sub">Self-Reliance Class</p>
+      </div>
+      <button
+        type="button"
+        id="settings-btn"
+        class="icon-btn"
+        aria-label="Class schedule settings"
+        aria-pressed="false"
+        title="Settings"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <nav class="nav-wrap" id="main-nav" aria-label="Primary navigation">
+      <div class="nav-tabs" role="tablist">
+        <button
+          type="button"
+          id="tab-home"
+          class="nav-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="screen-home"
+        >This Week</button>
+        <button
+          type="button"
+          id="tab-chapters"
+          class="nav-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="screen-chapters"
+        >Chapters</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <!-- HOME SCREEN -->
+      <section id="screen-home" class="screen active" role="tabpanel" aria-labelledby="tab-home">
+        <div id="home-container"></div>
+      </section>
+
+      <!-- CHAPTERS SCREEN -->
+      <section id="screen-chapters" class="screen" role="tabpanel" aria-labelledby="tab-chapters">
+        <div id="chapters-container"></div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen" aria-label="Settings">
+        <div class="settings-card">
+          <div class="settings-header">
+            <h2 class="settings-title">Class Schedule</h2>
+          </div>
+          <p class="settings-intro">
+            Set the date of your next class meeting and which chapter will be covered. The app advances one chapter each week automatically.
+          </p>
+
+          <form id="settings-form" novalidate>
+            <div class="form-group">
+              <label for="anchor-date" class="form-label">Next class meeting date</label>
+              <input type="date" id="anchor-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label for="anchor-chapter" class="form-label">Chapter covered at that meeting</label>
+              <select id="anchor-chapter" class="form-control" required></select>
+            </div>
+
+            <div class="preview-box" aria-live="polite">
+              <div class="preview-label">Preview for Today</div>
+              <div class="preview-value" id="preview-value"></div>
+              <div class="preview-sub" id="preview-sub"></div>
+            </div>
+
+            <div id="settings-error" class="form-error" role="alert"></div>
+
+            <div class="settings-actions">
+              <button type="submit" class="btn-primary">Save Schedule</button>
+              <button type="button" id="settings-cancel" class="btn-ghost">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_URL = 'https://www.churchofjesuschrist.org/study/manual/personal-finances-for-self-reliance/';
+      const STORAGE_KEY = 'personal_finances_anchor_v1';
+
+      const CHAPTERS = [
+        {
+          num: 1,
+          en: 'Becoming a Wise and Faithful Steward',
+          es: 'Llegar a ser un mayordomo prudente y fiel',
+          slug: '1-becoming-a-wise-and-faithful-steward'
+        },
+        {
+          num: 2,
+          en: 'Becoming Unified in Our Approach to Finances',
+          es: 'Unirnos en nuestro enfoque hacia las finanzas',
+          slug: '2-becoming-unified-in-our-approach-to-finances'
+        },
+        {
+          num: 3,
+          en: 'Paying Tithes and Offerings',
+          es: 'El pago de diezmos y ofrendas',
+          slug: '3-paying-tithes-and-offerings'
+        },
+        {
+          num: 4,
+          en: 'Creating a Budget',
+          es: 'Elaborar un presupuesto',
+          slug: '4-creating-a-budget'
+        },
+        {
+          num: 5,
+          en: 'Sticking to a Budget',
+          es: 'Mantenerse dentro del presupuesto',
+          slug: '5-sticking-to-a-budget'
+        },
+        {
+          num: 6,
+          en: 'Protecting Your Family from Hardship',
+          es: 'Proteger a su familia de las dificultades',
+          slug: '6-protecting-your-family-from-hardship'
+        },
+        {
+          num: 7,
+          en: 'Understanding Debt',
+          es: 'Entender las deudas',
+          slug: '7-understanding-debt'
+        },
+        {
+          num: 8,
+          en: 'Getting out of Debt',
+          es: 'Salir de las deudas',
+          slug: '8-getting-out-of-debt'
+        },
+        {
+          num: 9,
+          en: 'Managing Financial Crises',
+          es: 'Manejar las crisis económicas',
+          slug: '9-managing-financial-crises'
+        },
+        {
+          num: 10,
+          en: 'Investing for the Future (Part 1)',
+          es: 'Invertir para el futuro (Parte 1)',
+          slug: '10-investing-for-the-future-part-1'
+        },
+        {
+          num: 11,
+          en: 'Investing for the Future (Part 2)',
+          es: 'Invertir para el futuro (Parte 2)',
+          slug: '11-investing-for-the-future-part-2'
+        },
+        {
+          num: 12,
+          en: 'Continuing to Give and to Bless Others',
+          es: 'Continuar dando y bendiciendo a los demás',
+          slug: '12-continuing-to-give-and-to-bless-others'
+        }
+      ];
+
+      // State
+      let currentScreen = 'home'; // 'home' | 'chapters' | 'settings'
+      let previousMainScreen = 'home';
+      let expandedChapterNum = null;
+      let memoryAnchor = null;
+      let toastTimer = null;
+
+      // DOM refs
+      const settingsBtn = document.getElementById('settings-btn');
+      const mainNav = document.getElementById('main-nav');
+      const tabHome = document.getElementById('tab-home');
+      const tabChapters = document.getElementById('tab-chapters');
+      const screenHome = document.getElementById('screen-home');
+      const screenChapters = document.getElementById('screen-chapters');
+      const screenSettings = document.getElementById('screen-settings');
+      const homeContainer = document.getElementById('home-container');
+      const chaptersContainer = document.getElementById('chapters-container');
+      const settingsForm = document.getElementById('settings-form');
+      const anchorDateInput = document.getElementById('anchor-date');
+      const anchorChapterSelect = document.getElementById('anchor-chapter');
+      const previewValue = document.getElementById('preview-value');
+      const previewSub = document.getElementById('preview-sub');
+      const settingsError = document.getElementById('settings-error');
+      const settingsCancel = document.getElementById('settings-cancel');
+      const toastEl = document.getElementById('toast');
+
+      // Date helpers (calendar-day safe across DST and timezones)
+      function getTodayYMD() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseYMD(ymd) {
+        if (typeof ymd !== 'string') return null;
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
+        if (!match) return null;
+        const y = Number(match[1]);
+        const m = Number(match[2]);
+        const d = Number(match[3]);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (
+          dt.getUTCFullYear() !== y ||
+          dt.getUTCMonth() !== m - 1 ||
+          dt.getUTCDate() !== d
+        ) {
+          return null;
+        }
+        return {
+          y: y,
+          m: m,
+          d: d,
+          dayNum: Math.floor(dt.getTime() / 86400000)
+        };
+      }
+
+      const fullDateFormatter = new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC'
+      });
+
+      function formatDayNum(dayNum) {
+        return fullDateFormatter.format(new Date(dayNum * 86400000));
+      }
+
+      // Anchor storage
+      function loadAnchor() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const validDate = parseYMD(parsed.anchorDate);
+            const ch = Number(parsed.anchorChapter);
+            if (validDate && Number.isInteger(ch) && ch >= 1 && ch <= 12) {
+              return {
+                anchorDate: parsed.anchorDate,
+                anchorChapter: ch,
+                isSaved: true
+              };
+            }
+          }
+        } catch (e) {
+          // Ignore storage access errors and use in-memory fallback
+        }
+
+        if (memoryAnchor) {
+          return {
+            anchorDate: memoryAnchor.anchorDate,
+            anchorChapter: memoryAnchor.anchorChapter,
+            isSaved: true
+          };
+        }
+
+        return {
+          anchorDate: getTodayYMD(),
+          anchorChapter: 1,
+          isSaved: false
+        };
+      }
+
+      function saveAnchor(anchorDate, anchorChapter) {
+        const record = {
+          anchorDate: anchorDate,
+          anchorChapter: anchorChapter
+        };
+        memoryAnchor = record;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        } catch (e) {
+          // In-memory fallback already set
+        }
+      }
+
+      // Schedule calculation (anchor model)
+      function calculateSchedule(anchorDateStr, anchorChapter, todayDateStr) {
+        const anchor = parseYMD(anchorDateStr);
+        const today = parseYMD(todayDateStr || getTodayYMD());
+        if (!anchor || !today) return null;
+
+        const diffDays = today.dayNum - anchor.dayNum;
+
+        if (diffDays < 0) {
+          return {
+            status: 'upcoming',
+            chapterNum: anchorChapter,
+            meetingDayNum: anchor.dayNum,
+            weeksElapsed: 0
+          };
+        }
+
+        const weeksElapsed = Math.floor(diffDays / 7);
+        const chapterNum = anchorChapter + weeksElapsed;
+        const meetingDayNum = anchor.dayNum + weeksElapsed * 7;
+
+        if (chapterNum > CHAPTERS.length) {
+          return {
+            status: 'complete',
+            chapterNum: CHAPTERS.length + 1,
+            meetingDayNum: anchor.dayNum + (CHAPTERS.length - anchorChapter) * 7,
+            weeksElapsed: weeksElapsed
+          };
+        }
+
+        return {
+          status: 'active',
+          chapterNum: chapterNum,
+          meetingDayNum: meetingDayNum,
+          weeksElapsed: weeksElapsed
+        };
+      }
+
+      function chapterUrl(chapter, lang) {
+        return BASE_URL + chapter.slug + '?lang=' + lang;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // SVG helpers
+      const ICON_CALENDAR =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>' +
+        '<line x1="16" y1="2" x2="16" y2="6"></line>' +
+        '<line x1="8" y1="2" x2="8" y2="6"></line>' +
+        '<line x1="3" y1="10" x2="21" y2="10"></line>' +
+        '</svg>';
+
+      const ICON_EXTERNAL =
+        '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>' +
+        '<polyline points="15 3 21 3 21 9"></polyline>' +
+        '<line x1="10" y1="14" x2="21" y2="3"></line>' +
+        '</svg>';
+
+      const ICON_CHECK =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"></polyline>' +
+        '</svg>';
+
+      const ICON_CHEVRON =
+        '<svg class="chapter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="6 9 12 15 18 9"></polyline>' +
+        '</svg>';
+
+      // Render reusable chapters list HTML
+      function buildChapterListHtml(schedule, idPrefix) {
+        const itemsHtml = CHAPTERS.map(function (ch) {
+          const isDone =
+            schedule.status === 'complete' || ch.num < schedule.chapterNum;
+          const isCurrent =
+            schedule.status !== 'complete' && ch.num === schedule.chapterNum;
+          const isOpen = expandedChapterNum === ch.num;
+
+          const classes = ['chapter-item'];
+          if (isDone) classes.push('is-done');
+          if (isCurrent) classes.push('is-current');
+          if (isOpen) classes.push('is-open');
+
+          const badgeContent = isDone ? ICON_CHECK : String(ch.num);
+          const badgeLabel = isDone ? 'Completed' : 'Chapter ' + ch.num;
+
+          let tagHtml = '';
+          if (isCurrent) {
+            if (schedule.status === 'upcoming') {
+              tagHtml = '<span class="chapter-tag upcoming">Coming Up</span>';
+            } else {
+              tagHtml = '<span class="chapter-tag">This Week</span>';
+            }
+          }
+
+          const drawerId = idPrefix + '-drawer-' + ch.num;
+
+          return (
+            '<li class="' + classes.join(' ') + '" data-chapter="' + ch.num + '">' +
+              '<button type="button" class="chapter-toggle" data-toggle-chapter="' + ch.num + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + drawerId + '">' +
+                '<span class="chapter-badge" aria-label="' + badgeLabel + '">' + badgeContent + '</span>' +
+                '<span class="chapter-text">' +
+                  '<span class="chapter-top-row">' +
+                    '<span class="chapter-num-label">Chapter ' + ch.num + '</span>' +
+                    tagHtml +
+                  '</span>' +
+                  '<span class="chapter-en" style="display:block">' + escapeHtml(ch.en) + '</span>' +
+                  '<span class="chapter-es" lang="es" style="display:block">' + escapeHtml(ch.es) + '</span>' +
+                '</span>' +
+                ICON_CHEVRON +
+              '</button>' +
+              '<div id="' + drawerId + '" class="chapter-drawer">' +
+                '<div class="chapter-drawer-actions">' +
+                  '<a class="chapter-link-en" href="' + chapterUrl(ch, 'eng') + '" target="_blank" rel="noopener noreferrer">' +
+                    'Open in English' +
+                  '</a>' +
+                  '<a class="chapter-link-es" href="' + chapterUrl(ch, 'spa') + '" target="_blank" rel="noopener noreferrer">' +
+                    'Open in Spanish' +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+            '</li>'
+          );
+        }).join('');
+
+        return '<ul class="chapter-list">' + itemsHtml + '</ul>';
+      }
+
+      // Render Home Screen
+      function renderHome(anchor, schedule) {
+        let html = '';
+
+        if (!anchor.isSaved) {
+          html +=
+            '<div class="setup-hint">' +
+              '<span>Set your class meeting date and chapter in Settings.</span>' +
+              '<button type="button" class="setup-hint-btn" id="open-setup-btn">Set Schedule</button>' +
+            '</div>';
+        }
+
+        if (schedule.status === 'complete') {
+          html +=
+            '<div class="complete-card">' +
+              '<span class="status-pill complete">Course Complete</span>' +
+              '<h2 class="complete-title">Course Complete</h2>' +
+              '<p class="complete-desc">All 12 chapters of Personal Finances for Self-Reliance have finished. Tap any chapter below to review it in English or Spanish.</p>' +
+              '<div class="complete-actions">' +
+                '<button type="button" class="btn-compact" id="restart-course-btn">Update Class Schedule</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="chapters-header">' +
+              '<div class="chapters-heading-row">' +
+                '<h3 class="chapters-heading">All 12 Chapters</h3>' +
+                '<span class="chapters-progress-text">12 of 12 completed</span>' +
+              '</div>' +
+              '<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:100%"></div></div>' +
+            '</div>' +
+            buildChapterListHtml(schedule, 'home-ch');
+
+          homeContainer.innerHTML = html;
+          return;
+        }
+
+        const chapter = CHAPTERS[schedule.chapterNum - 1];
+        const nextChapter = schedule.chapterNum < CHAPTERS.length ? CHAPTERS[schedule.chapterNum] : null;
+        const formattedDate = formatDayNum(schedule.meetingDayNum);
+
+        const pillClass = schedule.status === 'upcoming' ? 'upcoming' : 'active';
+        const pillText = schedule.status === 'upcoming' ? 'Coming Up' : 'This Week';
+        const datePrefix = schedule.status === 'upcoming' ? 'Class meeting: ' : '';
+
+        let nextLineHtml = '';
+        if (nextChapter) {
+          nextLineHtml =
+            '<div class="next-week-box">' +
+              '<span class="next-week-label">Next week:</span> Chapter ' +
+              nextChapter.num + ' &mdash; ' + escapeHtml(nextChapter.en) +
+            '</div>';
+        } else {
+          nextLineHtml =
+            '<div class="next-week-box">' +
+              '<span class="next-week-label">Final week:</span> Last chapter of the 12-week course' +
+            '</div>';
+        }
+
+        html +=
+          '<article class="lesson-card">' +
+            '<span class="status-pill ' + pillClass + '">' + pillText + '</span>' +
+            '<p class="week-chapter-label">Week ' + chapter.num + ' &mdash; Chapter ' + chapter.num + '</p>' +
+            '<h2 class="lesson-title">' + escapeHtml(chapter.en) + '</h2>' +
+            '<p class="meeting-date">' +
+              ICON_CALENDAR +
+              '<span>' + datePrefix + escapeHtml(formattedDate) + '</span>' +
+            '</p>' +
+            '<div class="lesson-actions">' +
+              '<a class="btn-primary" href="' + chapterUrl(chapter, 'eng') + '" target="_blank" rel="noopener noreferrer">' +
+                '<span>Open the Lesson</span>' +
+                ICON_EXTERNAL +
+              '</a>' +
+              '<a class="btn-secondary" lang="es" href="' + chapterUrl(chapter, 'spa') + '" target="_blank" rel="noopener noreferrer">' +
+                '<span>Ver en español</span>' +
+                ICON_EXTERNAL +
+              '</a>' +
+            '</div>' +
+          '</article>' +
+          nextLineHtml;
+
+        homeContainer.innerHTML = html;
+      }
+
+      // Render Chapters Screen
+      function renderChapters(schedule) {
+        const completedCount =
+          schedule.status === 'complete'
+            ? CHAPTERS.length
+            : Math.max(0, schedule.chapterNum - 1);
+        const pct = Math.round((completedCount / CHAPTERS.length) * 100);
+
+        const html =
+          '<div class="chapters-header">' +
+            '<div class="chapters-heading-row">' +
+              '<h2 class="chapters-heading">All 12 Chapters</h2>' +
+              '<span class="chapters-progress-text">' + completedCount + ' of ' + CHAPTERS.length + ' completed</span>' +
+            '</div>' +
+            '<div class="progress-track" aria-hidden="true">' +
+              '<div class="progress-fill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>' +
+          buildChapterListHtml(schedule, 'list-ch');
+
+        chaptersContainer.innerHTML = html;
+      }
+
+      // Populate Settings dropdown once
+      function initSettingsFormOptions() {
+        anchorChapterSelect.innerHTML = CHAPTERS.map(function (ch) {
+          return '<option value="' + ch.num + '">Chapter ' + ch.num + ': ' + escapeHtml(ch.en) + '</option>';
+        }).join('');
+      }
+
+      function updateSettingsPreview() {
+        const dateVal = anchorDateInput.value;
+        const chVal = Number(anchorChapterSelect.value);
+        const schedule = calculateSchedule(dateVal, chVal, getTodayYMD());
+
+        if (!schedule) {
+          previewValue.textContent = 'Select a valid meeting date.';
+          previewSub.textContent = '';
+          return;
+        }
+
+        if (schedule.status === 'complete') {
+          previewValue.textContent = 'Course complete';
+          previewSub.textContent = 'Chapter 12\'s week has already passed.';
+          return;
+        }
+
+        const ch = CHAPTERS[schedule.chapterNum - 1];
+        const dateLabel = formatDayNum(schedule.meetingDayNum);
+
+        if (schedule.status === 'upcoming') {
+          previewValue.textContent = 'Coming up: Week ' + ch.num + ' — Chapter ' + ch.num;
+          previewSub.textContent = ch.en + ' · ' + dateLabel;
+        } else {
+          previewValue.textContent = 'This week: Week ' + ch.num + ' — Chapter ' + ch.num;
+          previewSub.textContent = ch.en + ' · ' + dateLabel;
+        }
+      }
+
+      function openSettings() {
+        if (currentScreen !== 'settings') {
+          previousMainScreen = currentScreen;
+        }
+        const anchor = loadAnchor();
+        anchorDateInput.value = anchor.anchorDate;
+        anchorChapterSelect.value = String(anchor.anchorChapter);
+        settingsError.textContent = '';
+        settingsError.classList.remove('visible');
+        updateSettingsPreview();
+        setScreen('settings');
+      }
+
+      function setScreen(screen) {
+        currentScreen = screen;
+
+        screenHome.classList.toggle('active', screen === 'home');
+        screenChapters.classList.toggle('active', screen === 'chapters');
+        screenSettings.classList.toggle('active', screen === 'settings');
+
+        const isSettings = screen === 'settings';
+        mainNav.style.display = isSettings ? 'none' : '';
+        settingsBtn.setAttribute('aria-pressed', isSettings ? 'true' : 'false');
+        settingsBtn.setAttribute(
+          'aria-label',
+          isSettings ? 'Close settings' : 'Class schedule settings'
+        );
+
+        tabHome.setAttribute('aria-selected', screen === 'home' ? 'true' : 'false');
+        tabChapters.setAttribute('aria-selected', screen === 'chapters' ? 'true' : 'false');
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('visible');
+        }, 2400);
+      }
+
+      function renderAll() {
+        const anchor = loadAnchor();
+        const schedule = calculateSchedule(anchor.anchorDate, anchor.anchorChapter, getTodayYMD());
+        renderHome(anchor, schedule);
+        renderChapters(schedule);
+      }
+
+      // Event wiring
+      tabHome.addEventListener('click', function () {
+        setScreen('home');
+      });
+
+      tabChapters.addEventListener('click', function () {
+        setScreen('chapters');
+      });
+
+      settingsBtn.addEventListener('click', function () {
+        if (currentScreen === 'settings') {
+          setScreen(previousMainScreen);
+        } else {
+          openSettings();
+        }
+      });
+
+      settingsCancel.addEventListener('click', function () {
+        setScreen(previousMainScreen);
+      });
+
+      anchorDateInput.addEventListener('input', updateSettingsPreview);
+      anchorDateInput.addEventListener('change', updateSettingsPreview);
+      anchorChapterSelect.addEventListener('change', updateSettingsPreview);
+
+      settingsForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const dateVal = anchorDateInput.value;
+        const chVal = Number(anchorChapterSelect.value);
+
+        if (!parseYMD(dateVal)) {
+          settingsError.textContent = 'Please choose a valid class meeting date.';
+          settingsError.classList.add('visible');
+          anchorDateInput.focus();
+          return;
+        }
+
+        if (!Number.isInteger(chVal) || chVal < 1 || chVal > CHAPTERS.length) {
+          settingsError.textContent = 'Please select a chapter from 1 to 12.';
+          settingsError.classList.add('visible');
+          anchorChapterSelect.focus();
+          return;
+        }
+
+        settingsError.textContent = '';
+        settingsError.classList.remove('visible');
+        saveAnchor(dateVal, chVal);
+        expandedChapterNum = null;
+        renderAll();
+        setScreen('home');
+        showToast('Schedule saved');
+      });
+
+      // Delegated clicks for expandable chapter cards & quick settings triggers
+      document.addEventListener('click', function (e) {
+        const setupBtn = e.target.closest('#open-setup-btn, #restart-course-btn');
+        if (setupBtn) {
+          openSettings();
+          return;
+        }
+
+        const toggleBtn = e.target.closest('[data-toggle-chapter]');
+        if (toggleBtn) {
+          const chNum = Number(toggleBtn.getAttribute('data-toggle-chapter'));
+          expandedChapterNum = expandedChapterNum === chNum ? null : chNum;
+          renderAll();
+        }
+      });
+
+      // Keep current week accurate if app remains open across midnight or new week
+      let lastRenderedDay = getTodayYMD();
+      function refreshIfDateChanged() {
+        const today = getTodayYMD();
+        if (today !== lastRenderedDay) {
+          lastRenderedDay = today;
+          renderAll();
+          if (currentScreen === 'settings') {
+            updateSettingsPreview();
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          refreshIfDateChanged();
+        }
+      });
+      setInterval(refreshIfDateChanged, 60000);
+
+      // Initialize app
+      initSettingsFormOptions();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
