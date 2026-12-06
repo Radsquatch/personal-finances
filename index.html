@@ -1261,8 +1261,25 @@
         };
       }
 
+      function isAndroid() {
+        return typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+      }
+
       function chapterUrl(chapter, lang) {
-        return BASE_URL + chapter.slug + '?lang=' + lang;
+        const webUrl = BASE_URL + chapter.slug + '?lang=' + lang;
+        if (isAndroid()) {
+          return (
+            webUrl.replace(/^https:\/\//, 'intent://') +
+            '#Intent;scheme=https;package=org.lds.ldssa;S.browser_fallback_url=' +
+            encodeURIComponent(webUrl) +
+            ';end'
+          );
+        }
+        return webUrl;
+      }
+
+      function chapterLinkAttrs() {
+        return isAndroid() ? '' : ' target="_blank" rel="noopener noreferrer"';
       }
 
       function escapeHtml(str) {
@@ -1343,10 +1360,10 @@
               '</button>' +
               '<div id="' + drawerId + '" class="chapter-drawer">' +
                 '<div class="chapter-drawer-actions">' +
-                  '<a class="chapter-link-en" href="' + chapterUrl(ch, 'eng') + '" target="_blank" rel="noopener noreferrer">' +
+                  '<a class="chapter-link-en" href="' + chapterUrl(ch, 'eng') + '"' + chapterLinkAttrs() + '>' +
                     'Open in English' +
                   '</a>' +
-                  '<a class="chapter-link-es" href="' + chapterUrl(ch, 'spa') + '" target="_blank" rel="noopener noreferrer">' +
+                  '<a class="chapter-link-es" href="' + chapterUrl(ch, 'spa') + '"' + chapterLinkAttrs() + '>' +
                     'Open in Spanish' +
                   '</a>' +
                 '</div>' +
@@ -1425,11 +1442,11 @@
               '<span>' + datePrefix + escapeHtml(formattedDate) + '</span>' +
             '</p>' +
             '<div class="lesson-actions">' +
-              '<a class="btn-primary" href="' + chapterUrl(chapter, 'eng') + '" target="_blank" rel="noopener noreferrer">' +
+              '<a class="btn-primary" href="' + chapterUrl(chapter, 'eng') + '"' + chapterLinkAttrs() + '>' +
                 '<span>Open the Lesson</span>' +
                 ICON_EXTERNAL +
               '</a>' +
-              '<a class="btn-secondary" lang="es" href="' + chapterUrl(chapter, 'spa') + '" target="_blank" rel="noopener noreferrer">' +
+              '<a class="btn-secondary" lang="es" href="' + chapterUrl(chapter, 'spa') + '"' + chapterLinkAttrs() + '>' +
                 '<span>Ver en español</span>' +
                 ICON_EXTERNAL +
               '</a>' +
